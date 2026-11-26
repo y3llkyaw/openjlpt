@@ -1,15 +1,23 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:openjlpt/src/core/routes/names.dart';
 
-    import 'package:flutter/material.dart';
-    class HomePage extends StatelessWidget {
-        const HomePage({Key? key}) : super(key: key);
-      
-        @override
-        Widget build(BuildContext context) {
-          return Scaffold(
-            appBar: AppBar(
-              title: Text('Home Page'),
-            ),
-            );
-            }
-        }
-    
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('Home Page'), centerTitle: true),
+      body: Column(
+        children: [
+          ListTile(
+            title: Text("Library"),
+            onTap: () {
+              Navigator.pushNamed(context, RoutesName.library);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
