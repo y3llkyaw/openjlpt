@@ -19,6 +19,74 @@ CREATE TABLE IF NOT EXISTS same_meaning (
 );
 
 
+
+-- Basic Kanji 320 (JLPT N5 & N4) SQL Dump
+-- Source: MLC Meguro Language Center Basic Kanji 320
+
+CREATE TABLE IF NOT EXISTS kanjis (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kanji_number INTEGER NOT NULL,
+    kanji TEXT NOT NULL,
+    level TEXT CHECK(level IN ('N5', 'N4','N3','N2','N1')) NOT NULL,
+    kunyomi TEXT,
+    onyomi TEXT,
+    meaning TEXT,
+    examples TEXT
+);
+
+-- 3. The Junction Table (Connects Kanji and Vocab)
+CREATE TABLE IF NOT EXISTS kanji_vocabulary (
+    kanji_id INTEGER,
+    vocab_id INTEGER,
+    PRIMARY KEY (kanji_id, vocab_id),
+    FOREIGN KEY (kanji_id) REFERENCES kanjis(id) ON DELETE CASCADE,
+    FOREIGN KEY (vocab_id) REFERENCES vocabularies(id) ON DELETE CASCADE
+);
+
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE IF NOT EXISTS srs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+    -- Item reference: track either a vocabulary word or a kanji character
+    item_type TEXT NOT NULL CHECK(item_type IN ('vocab', 'kanji')),
+    vocab_id INTEGER,
+    kanji_id INTEGER,
+
+    -- Core SM-2 scheduling state
+    repetition INTEGER NOT NULL DEFAULT 0 CHECK(repetition >= 0), -- Consecutive successful recalls (n)
+    interval_days INTEGER NOT NULL DEFAULT 0 CHECK(interval_days >= 0), -- Days until next review (I)
+    ease_factor REAL NOT NULL DEFAULT 2.5 CHECK(ease_factor >= 1.3), -- EF (floor at 1.3 per SM-2)
+    due_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')), -- Unix timestamp (seconds) for next review
+
+    -- Optional review history & quality tracking (SM-2 quality rating: 0 to 5)
+    last_quality INTEGER CHECK(last_quality BETWEEN 0 AND 5),
+    last_reviewed_at INTEGER,
+    total_reviews INTEGER NOT NULL DEFAULT 0 CHECK(total_reviews >= 0),
+    lapses INTEGER NOT NULL DEFAULT 0 CHECK(lapses >= 0),
+
+    -- Enforce that exactly one foreign key is populated per row
+    CHECK (
+        (item_type = 'vocab' AND vocab_id IS NOT NULL AND kanji_id IS NULL) OR
+        (item_type = 'kanji' AND kanji_id IS NOT NULL AND vocab_id IS NULL)
+    ),
+
+    FOREIGN KEY (vocab_id) REFERENCES vocabularies(id) ON DELETE CASCADE,
+    FOREIGN KEY (kanji_id) REFERENCES kanjis(id) ON DELETE CASCADE
+);
+
+-- Prevent duplicate SRS states for the same item
+CREATE UNIQUE INDEX IF NOT EXISTS idx_srs_unique_vocab
+    ON srs(vocab_id) WHERE vocab_id IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_srs_unique_kanji
+    ON srs(kanji_id) WHERE kanji_id IS NOT NULL;
+
+-- Fast lookup for cards due for review
+CREATE INDEX IF NOT EXISTS idx_srs_due_queue
+    ON srs(item_type, due_at);
+
+
 INSERT INTO vocabularies (chapter, kanji, kana, part_of_speech, meaning, note, example) VALUES (26, '見ます、診ます', 'みます', 'verb2', 'ကြည့်သည်၊ ကြည့်ရှုစစ်ဆေးသည်၊ စမ်းသပ်ကြည့်ရှုသည်', NULL, NULL);
 INSERT INTO vocabularies (chapter, kanji, kana, part_of_speech, meaning, note, example) VALUES (26, '探します、捜します', 'さがします', 'verb1', 'ရှာသည်၊ ရှာဖွေသည်', NULL, NULL);
 INSERT INTO vocabularies (chapter, kanji, kana, part_of_speech, meaning, note, example) VALUES (26, '遅れます', 'おくれます', 'verb2', 'နောက်ကျသည်[အချိန်(သို့)～]', 'じかんに～', NULL);
@@ -974,32 +1042,6 @@ INSERT INTO vocabularies (chapter, kanji, kana, part_of_speech, meaning, note, e
 INSERT INTO vocabularies (chapter, kanji, kana, part_of_speech, meaning, note, example) VALUES (50, 'いらっしゃいますか。 お元気で いらっしゃいますか', 'おげんきで', 'speaking', '။ နေကောင်းပါသလား(ယဉ်ကျေး)', NULL, NULL);
 INSERT INTO vocabularies (chapter, kanji, kana, part_of_speech, meaning, note, example) VALUES (50, '迷惑を かけます', 'めいわくを かけます', 'verb2', 'အနှောင့်အယှက်ပေးမိသည်', NULL, NULL);
 INSERT INTO vocabularies (chapter, kanji, kana, part_of_speech, meaning, note, example) VALUES (50, '生かします', 'いかします', 'verb1', 'အသုံးချသည်', NULL, NULL);
-
-
--- Basic Kanji 320 (JLPT N5 & N4) SQL Dump
--- Source: MLC Meguro Language Center Basic Kanji 320
-
-CREATE TABLE IF NOT EXISTS kanjis (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    kanji_number INTEGER NOT NULL,
-    kanji TEXT NOT NULL,
-    level TEXT CHECK(level IN ('N5', 'N4','N3','N2','N1')) NOT NULL,
-    kunyomi TEXT,
-    onyomi TEXT,
-    meaning TEXT,
-    examples TEXT
-);
-
-
-
--- 3. The Junction Table (Connects Kanji and Vocab)
-CREATE TABLE IF NOT EXISTS kanji_vocabulary (
-    kanji_id INTEGER,
-    vocab_id INTEGER,
-    PRIMARY KEY (kanji_id, vocab_id),
-    FOREIGN KEY (kanji_id) REFERENCES kanjis(id) ON DELETE CASCADE,
-    FOREIGN KEY (vocab_id) REFERENCES vocabularies(id) ON DELETE CASCADE
-);
 
 
 INSERT INTO kanjis (kanji_number, kanji, level, kunyomi, onyomi, meaning, examples) VALUES (1, '人', 'N5', 'ひと', 'ジン、ニン', 'person', '人 ひと person: ここは人が多おおいですね。 | カナダ人 カナダじん Canadian: その人はカナダ人です。 | 三さん人 さんにん three people: こどもが三さ ん人います。');

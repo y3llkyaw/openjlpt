@@ -1,11 +1,50 @@
 library dependency_injection;
 
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openjlpt/src/core/services/services.dart';
+import 'package:openjlpt/src/features/library/data/implements/implements.dart';
+import 'package:openjlpt/src/features/library/data/sources/sources.dart';
+import 'package:openjlpt/src/features/library/domain/repositories/repositories.dart';
+import 'package:openjlpt/src/features/library/domain/usecases/usecases.dart';
+import 'package:openjlpt/src/features/library/presentation/bloc/library_bloc.dart';
 
 class DependencyInjection {
   static Future<void> init() async {
     WidgetsFlutterBinding.ensureInitialized();
-    final db = DatabaseServices.instance.database;
+
+    final getIt = GetIt.instance;
+    getIt.registerLazySingleton(() => DatabaseServices.instance.database);
+    initLibraryBloc(getIt);
+  }
+
+  static void initLibraryBloc(GetIt getIt) {
+    // Data Source
+    getIt.registerLazySingleton<LibraryRemoteDataSource>(
+      () => LibraryRemoteDataSource(),
+    );
+    // Repository
+    getIt.registerLazySingleton<LibraryRepository>(
+      () => LibraryRepositoryImp(remoteDataSource: getIt()),
+    );
+    // Use Cases
+    getIt.registerLazySingleton(
+      () => GetAllChapterUseCase(repository: getIt()),
+    );
+    getIt.registerLazySingleton(
+      () => GetAllVocabulariesUseCase(repository: getIt()),
+    );
+    getIt.registerLazySingleton(
+      () => GetVocabByChapterUseCase(repository: getIt()),
+    );
+    getIt.registerLazySingleton(() => UpdateVocabUseCase(repository: getIt()));
+    // BLoC (Factory so a fresh instance is created per route)
+    getIt.registerFactory(
+      () => LibraryBloc(
+        getAllChapterUseCase: getIt(),
+        getVocabByChapterUseCase: getIt(),
+        updateVocabUseCase: getIt(),
+      ),
+    );
   }
 }

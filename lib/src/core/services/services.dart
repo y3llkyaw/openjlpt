@@ -36,7 +36,7 @@ class DatabaseServices {
       } catch (_) {}
 
       // Copy from assets
-      ByteData data = await rootBundle.load(join("assets/data/", filePath));
+      ByteData data = await rootBundle.load(join("assets/database/", filePath));
       List<int> bytes = data.buffer.asUint8List(
         data.offsetInBytes,
         data.lengthInBytes,
