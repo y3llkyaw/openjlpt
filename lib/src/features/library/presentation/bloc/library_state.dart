@@ -21,9 +21,15 @@ class ChaperReady extends LibraryState {
 
 class VocabReadyState extends LibraryState {
   final List<VocabEntity> vocabs;
+  final List<VocabEntity> viewVocabs;
+  final String type;
 
-  const VocabReadyState({required this.vocabs});
+  const VocabReadyState({
+    required this.vocabs,
+    required this.viewVocabs,
+    this.type = "all",
+  });
 
   @override
-  List<Object> get props => [vocabs];
+  List<Object> get props => [vocabs, viewVocabs, type];
 }

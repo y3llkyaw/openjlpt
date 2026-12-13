@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openjlpt/src/core/routes/routes.dart';
@@ -5,6 +7,8 @@ import 'package:openjlpt/src/core/utils/utils.dart';
 import 'package:openjlpt/src/features/library/domain/entities/entities.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/library_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/updateVocabbloc/update_vocab_bloc.dart';
+import 'package:openjlpt/src/features/library/presentation/widgets/widgets.dart';
+import 'package:path/path.dart';
 
 part 'vocab_update.dart';
 
@@ -19,6 +23,8 @@ class LibraryPage extends StatelessWidget {
         builder: (context, state) {
           if (state is ChaperReady) {
             return _buildChaperReady(state.chapters);
+          } else if (state is LoadingVocab) {
+            return skeletonListView();
           }
           return SizedBox();
         },
@@ -55,23 +61,92 @@ class VocabViewPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Lesson $lessonNumber"), centerTitle: true),
-      body: BlocBuilder(
-        bloc: context.read<LibraryBloc>(),
-        builder: (context, state) {
-          if (state is VocabReadyState) {
-            return _buildVocabReady(state.vocabs);
-          }
-          return Column();
-        },
+      // appBar: AppBar(title: Text("Lesson $lessonNumber"), centerTitle: true),
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            title: Text("Lesson $lessonNumber"),
+            centerTitle: true,
+            collapsedHeight: 60,
+            expandedHeight: 100,
+            floating: true,
+            pinned: true,
+            snap: true,
+
+            flexibleSpace: FlexibleSpaceBar(
+              background: Container(
+                margin: EdgeInsets.only(bottom: 5),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: BlocBuilder<LibraryBloc, LibraryState>(
+                        builder: (context, state) {
+                          if (state is VocabReadyState) {
+                            return Row(
+                              spacing: 10,
+                              children:
+                                  [
+                                    ChoiceChip(
+                                      selected: state.type == 'all',
+                                      label: Text("all"),
+                                      onSelected: (value) {
+                                        context.read<LibraryBloc>().add(
+                                          FliterVocabEvent(filter: "all"),
+                                        );
+                                      },
+                                    ),
+                                  ] +
+                                  VocabType.values
+                                      .map(
+                                        (e) => ChoiceChip(
+                                          onSelected: (value) {
+                                            context.read<LibraryBloc>().add(
+                                              FliterVocabEvent(filter: e.name),
+                                            );
+                                          },
+                                          selected: state.type == e.name,
+                                          label: Text(e.name),
+                                        ),
+                                      )
+                                      .toList(),
+                            );
+                          }
+                          return SizedBox();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // background: Container(color: Colors.amber),
+            ),
+          ),
+          BlocBuilder(
+            bloc: context.read<LibraryBloc>(),
+            builder: (context, state) {
+              if (state is VocabReadyState) {
+                return _buildVocabReady(state.viewVocabs);
+              } else if (state is LoadingVocab) {
+                return SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: MediaQuery.of(context).size.height,
+                    child: skeletonListView(),
+                  ),
+                );
+              }
+              return SliverToBoxAdapter(child: SizedBox());
+            },
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildVocabReady(List<VocabEntity> vocabs) {
-    return ListView.builder(
-      itemCount: vocabs.length,
-      itemBuilder: (context, index) {
+    return SliverList(
+      delegate: SliverChildBuilderDelegate((context, index) {
         final vocab = vocabs[index];
         return ListTile(
           onTap: () {
@@ -81,11 +156,13 @@ class VocabViewPage extends StatelessWidget {
               arguments: [vocabs, index, context.read<LibraryBloc>()],
             );
           },
+          leading: Text("#${index + 1}"),
           title: Text(vocab.kana),
           subtitle: Text(vocab.meaning),
+          trailing: IconButton(onPressed: () {}, icon: Icon(Icons.edit)),
           // isThreeLine: true,
         );
-      },
+      }, childCount: vocabs.length),
     );
   }
 }

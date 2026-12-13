@@ -42,3 +42,9 @@ class LibraryUpdateVocabDatabaseEvent extends LibraryEvent {
     required this.original,
   });
 }
+
+class FliterVocabEvent extends LibraryEvent {
+  final String filter;
+
+  const FliterVocabEvent({required this.filter});
+}

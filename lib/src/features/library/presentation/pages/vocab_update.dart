@@ -22,8 +22,7 @@ class _VocabUpdatePageState extends State<VocabUpdatePage> {
   void initState() {
     LibraryState state = context.read<LibraryBloc>().state;
     if (state is VocabReadyState) {
-      vocab = state.vocabs[widget.index];
-
+      vocab = state.viewVocabs[widget.index];
       kanaController.text = vocab.kana;
       kanjiController.text = vocab.kanji;
       chapterController.text = vocab.chapter.toString();
@@ -34,8 +33,8 @@ class _VocabUpdatePageState extends State<VocabUpdatePage> {
       context.read<UpdateVocabBloc>().add(
         ReadyToEditEvent(originalVocab: vocab),
       );
+      super.initState();
     }
-    super.initState();
   }
 
   @override
@@ -216,7 +215,7 @@ class _VocabUpdatePageState extends State<VocabUpdatePage> {
                 if (state is VocabReadyState && updatedState is ReadyToEdit) {
                   context.read<LibraryBloc>().add(
                     LibraryUpdateVocabUiEvent(
-                      vocabs: state.vocabs,
+                      vocabs: state.viewVocabs,
                       index: widget.index,
                       updatedVocab: updatedState.updatedVocab,
                     ),
