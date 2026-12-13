@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:openjlpt/src/core/routes/routes.dart';
@@ -8,8 +6,6 @@ import 'package:openjlpt/src/features/library/domain/entities/entities.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/library_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/updateVocabbloc/update_vocab_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/widgets/widgets.dart';
-import 'package:path/path.dart';
-
 part 'vocab_update.dart';
 
 class LibraryPage extends StatelessWidget {
