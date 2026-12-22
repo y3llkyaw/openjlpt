@@ -222,6 +222,10 @@ class _VocabUpdatePageState extends State<VocabUpdatePage> {
                   );
 
                   context.read<LibraryBloc>().add(
+                    FliterVocabEvent(filter: state.type),
+                  );
+
+                  context.read<LibraryBloc>().add(
                     LibraryUpdateVocabDatabaseEvent(
                       vocab: updatedState.updatedVocab,
                       original: updatedState.originalVocab,

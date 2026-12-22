@@ -6,7 +6,7 @@ import 'package:openjlpt/src/features/library/domain/entities/entities.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/library_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/updateVocabbloc/update_vocab_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/widgets/widgets.dart';
-part 'vocab_update.dart';
+part 'vocab_update_page.dart';
 
 class LibraryPage extends StatelessWidget {
   const LibraryPage({super.key});
@@ -80,33 +80,36 @@ class VocabViewPage extends StatelessWidget {
                       child: BlocBuilder<LibraryBloc, LibraryState>(
                         builder: (context, state) {
                           if (state is VocabReadyState) {
-                            return Row(
-                              spacing: 10,
-                              children:
-                                  [
-                                    ChoiceChip(
-                                      selected: state.type == 'all',
-                                      label: Text("all"),
-                                      onSelected: (value) {
-                                        context.read<LibraryBloc>().add(
-                                          FliterVocabEvent(filter: "all"),
-                                        );
-                                      },
-                                    ),
-                                  ] +
-                                  VocabType.values
-                                      .map(
-                                        (e) => ChoiceChip(
-                                          onSelected: (value) {
-                                            context.read<LibraryBloc>().add(
-                                              FliterVocabEvent(filter: e.name),
-                                            );
-                                          },
-                                          selected: state.type == e.name,
-                                          label: Text(e.name),
-                                        ),
-                                      )
-                                      .toList(),
+                            return Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              child: Row(
+                                spacing: 10,
+                                children:
+                                    [
+                                      ChoiceChip(
+                                        selected: state.type == 'all',
+                                        label: Text("all"),
+                                        onSelected: (value) {
+                                          context.read<LibraryBloc>().add(
+                                            FliterVocabEvent(filter: "all"),
+                                          );
+                                        },
+                                      ),
+                                    ] +
+                                    VocabType.values
+                                        .map(
+                                          (e) => ChoiceChip(
+                                            onSelected: (value) {
+                                              context.read<LibraryBloc>().add(
+                                                FliterVocabEvent(filter: e.name),
+                                              );
+                                            },
+                                            selected: state.type == e.name,
+                                            label: Text(e.name),
+                                          ),
+                                        )
+                                        .toList(),
+                              ),
                             );
                           }
                           return SizedBox();

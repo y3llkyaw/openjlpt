@@ -11,9 +11,17 @@ class HomePage extends StatelessWidget {
       body: Column(
         children: [
           ListTile(
+            leading: Icon(Icons.book),
             title: Text("Library"),
             onTap: () {
               Navigator.pushNamed(context, RoutesName.library);
+            },
+          ),
+          ListTile(
+            leading: Icon(Icons.settings),
+            title: Text("Settings"),
+            onTap: () {
+              Navigator.pushNamed(context, RoutesName.setting);
             },
           ),
         ],

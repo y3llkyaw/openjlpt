@@ -6,12 +6,16 @@ import 'package:openjlpt/src/features/library/data/sources/sources.dart';
 import 'package:openjlpt/src/features/library/domain/repositories/repositories.dart';
 import 'package:openjlpt/src/features/library/domain/usecases/usecases.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/library_bloc.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class DependencyInjection {
   static Future<void> init() async {
     WidgetsFlutterBinding.ensureInitialized();
-
     final getIt = GetIt.instance;
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    getIt.registerLazySingleton(() => prefs);
+
     getIt.registerLazySingleton(() => DatabaseServices.instance.database);
     initLibraryBloc(getIt);
   }

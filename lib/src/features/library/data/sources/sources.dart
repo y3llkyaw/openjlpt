@@ -81,7 +81,7 @@ class LibraryRemoteDataSource {
   Future<List<int>> getAllChaperNumber() async {
     final db = await DatabaseServices.instance.database;
     final rows = await db.rawQuery(
-      'SELECT DISTINCT chapter FROM vocabularies ORDER BY id ASC;',
+      'SELECT DISTINCT chapter FROM vocabularies ORDER BY chapter ASC;',
     );
     return rows.map((e) => e['chapter'] as int).toList();
   }

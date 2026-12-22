@@ -10,3 +10,10 @@ String efToString({int? repetitions, double? easeFactor}) {
 }
 
 enum VocabType { noun, verb1, verb2, verb3, iAdj, naAdji, speaking, suffix }
+
+
+enum AppThemeType {
+  system,
+  dark,
+  light
+}

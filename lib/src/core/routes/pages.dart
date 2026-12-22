@@ -1,4 +1,3 @@
-library route_pages;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -7,6 +6,10 @@ import 'package:openjlpt/src/features/home/presentation/pages/pages.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/library_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/updateVocabbloc/update_vocab_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/pages/pages.dart';
+import 'package:openjlpt/src/features/setting/presentation/bloc/bloc/create_vocab_bloc.dart';
+import 'package:openjlpt/src/features/setting/presentation/bloc/setting_bloc.dart';
+import 'package:openjlpt/src/features/setting/presentation/pages/create_vocab_page.dart';
+import 'package:openjlpt/src/features/setting/presentation/pages/pages.dart';
 
 import '/src/core/error/error.dart';
 import 'routes.dart';
@@ -70,7 +73,20 @@ class AppRoute {
           );
         }
         return missingArgs;
-
+      case RoutesName.setting:
+        return MaterialPageRoute(
+          builder: (context) => BlocProvider.value(
+            value: context.read<SettingBloc>()..add(GetSettingReadyEvent()),
+            child: SettingPage(),
+          ),
+        );
+      case RoutesName.createVocab:
+        return MaterialPageRoute(
+          builder: (context) => BlocProvider(
+            create: (context) => CreateVocabBloc()..add(GetReadyEvent()),
+            child: CreateVocabPage(),
+          ),
+        );
       default:
         // If there is no such named route in the switch statement
         throw const RouteException('Route not found!');

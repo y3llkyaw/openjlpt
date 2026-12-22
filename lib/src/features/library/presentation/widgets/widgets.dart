@@ -15,3 +15,7 @@ Widget skeletonListView() {
     ),
   );
 }
+
+Widget skeletonChipsView(){
+  return Skeletonizer(child: Row(children: [],));
+}
