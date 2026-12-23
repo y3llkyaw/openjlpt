@@ -29,6 +29,21 @@ class LibraryRepositoryImp implements LibraryRepository {
     });
   }
 
+  @override
+  Future<void> addToReview(VocabEntity vocab) async {
+    await remoteDataSource.addToReview(vocab);
+  }
+
+  @override
+  Future<void> removeFromReview(VocabEntity vocab) async {
+    await remoteDataSource.removeFromReview(vocab);
+  }
+
+  @override
+  Future<void> deleteVocab(VocabEntity vocab) async {
+    await remoteDataSource.deleteVocab(vocab.id);
+  }
+
   // ... example ...
   //
   // Future<User> getUser(String userId) async {

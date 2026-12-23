@@ -13,11 +13,17 @@ class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
   final GetVocabByChapterUseCase getVocabByChapterUseCase;
   final GetAllChapterUseCase getAllChapterUseCase;
   final UpdateVocabUseCase updateVocabUseCase;
+  final AddVocabToReviewUseCase addtoReviewUseCase;
+  final RemoveVocabFromReviewUseCase removeFromReviewUseCase;
+  final DeleteVocabUseCase deleteVocabUseCase;
 
   LibraryBloc({
+    required this.deleteVocabUseCase,
     required this.getVocabByChapterUseCase,
     required this.getAllChapterUseCase,
     required this.updateVocabUseCase,
+    required this.addtoReviewUseCase,
+    required this.removeFromReviewUseCase,
   }) : super(LibraryInitial()) {
     on<LibraryUpdateVocabDatabaseEvent>((event, emit) {
       updateVocabUseCase.execute(event.vocab, event.original);
@@ -26,7 +32,13 @@ class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
     on<LibraryGetVocabsByChapterEvent>((event, emit) async {
       emit(LoadingVocab());
       final vocabList = await getVocabByChapterUseCase.execute(event.chapter);
-      emit(VocabReadyState(vocabs: vocabList, viewVocabs: vocabList));
+      emit(
+        VocabReadyState(
+          vocabs: vocabList,
+          viewVocabs: vocabList,
+          isEditMode: false,
+        ),
+      );
     });
 
     on<GetAllChaperEvent>((event, emit) async {
@@ -52,6 +64,7 @@ class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
             vocabs: oVocabs,
             viewVocabs: viewVocabs,
             type: current.type,
+            isEditMode: current.isEditMode,
           ),
         );
       }
@@ -71,6 +84,84 @@ class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
             vocabs: current.vocabs,
             viewVocabs: list,
             type: event.filter,
+            isEditMode: current.isEditMode,
+          ),
+        );
+      }
+    });
+
+    on<AddToReviewEvent>((event, emit) async {
+      if (state is VocabReadyState) {
+        final current = state as VocabReadyState;
+        final vocabsIndex = current.vocabs.indexOf(event.entity);
+        final viewVocabIndex = current.viewVocabs.indexOf(event.entity);
+        if (vocabsIndex == -1 || viewVocabIndex == -1) return;
+        List<VocabEntity> oVocabs = current.vocabs.toList();
+        oVocabs[vocabsIndex] = oVocabs[vocabsIndex].copyWith(isInReview: true);
+        List<VocabEntity> viewVocabs = current.viewVocabs.toList();
+        viewVocabs[viewVocabIndex] = viewVocabs[viewVocabIndex].copyWith(
+          isInReview: true,
+        );
+        await addtoReviewUseCase.execute(event.entity);
+        emit(
+          VocabReadyState(
+            vocabs: oVocabs,
+            viewVocabs: viewVocabs,
+            isEditMode: current.isEditMode,
+          ),
+        );
+      }
+    });
+
+    on<RemoveFromReviewEvent>((event, emit) async {
+      if (state is VocabReadyState) {
+        final current = state as VocabReadyState;
+        final vocabsIndex = current.vocabs.indexOf(event.entity);
+        final viewVocabIndex = current.viewVocabs.indexOf(event.entity);
+        if (vocabsIndex == -1 || viewVocabIndex == -1) return;
+        List<VocabEntity> oVocabs = current.vocabs.toList();
+        oVocabs[vocabsIndex] = oVocabs[vocabsIndex].copyWith(isInReview: false);
+        List<VocabEntity> viewVocabs = current.viewVocabs.toList();
+        viewVocabs[viewVocabIndex] = viewVocabs[viewVocabIndex].copyWith(
+          isInReview: false,
+        );
+        await removeFromReviewUseCase.execute(event.entity);
+        emit(
+          VocabReadyState(
+            vocabs: oVocabs,
+            viewVocabs: viewVocabs,
+            isEditMode: current.isEditMode,
+          ),
+        );
+      }
+    });
+
+    on<DeleteVocabEvent>((event, emit) async {
+      if (state is VocabReadyState) {
+        final current = state as VocabReadyState;
+        final viewVocabs = current.viewVocabs.toList();
+        final vocabs = current.vocabs.toList();
+        viewVocabs.remove(event.entity);
+        vocabs.remove(event.entity);
+        await deleteVocabUseCase.execute(event.entity);
+        emit(
+          VocabReadyState(
+            vocabs: vocabs,
+            viewVocabs: viewVocabs,
+            isEditMode: current.isEditMode,
+          ),
+        );
+      }
+    });
+
+    on<ToggleEditModeEvent>((event, emit) {
+      if (state is VocabReadyState) {
+        final current = state as VocabReadyState;
+        emit(
+          VocabReadyState(
+            vocabs: current.vocabs,
+            viewVocabs: current.viewVocabs,
+            isEditMode: !current.isEditMode,
           ),
         );
       }
@@ -88,8 +179,6 @@ class LibraryBloc extends Bloc<LibraryEvent, LibraryState> {
     }
 
     final newList = list.where((e) => e.partOfSpeech == type).toList();
-    // log("first vocab ${newList.first.kana}");
-    // log()
     return newList.toList();
   }
 }

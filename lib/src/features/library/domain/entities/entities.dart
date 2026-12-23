@@ -22,6 +22,7 @@ class VocabEntity extends Equatable {
   final String? easefactor;
   final String? duedate;
   final List<VocabEntity> sameMeaning;
+  final bool isInReview;
 
   const new({
     required this.id,
@@ -37,6 +38,7 @@ class VocabEntity extends Equatable {
     required this.easefactor,
     required this.duedate,
     required this.sameMeaning,
+    required this.isInReview,
   });
 
   @override
@@ -54,6 +56,7 @@ class VocabEntity extends Equatable {
     easefactor,
     duedate,
     sameMeaning,
+    isInReview,
   ];
 
   VocabEntity copyWith({
@@ -70,6 +73,7 @@ class VocabEntity extends Equatable {
     String? easefactor,
     String? duedate,
     List<VocabEntity>? sameMeaning,
+    bool? isInReview,
   }) {
     return VocabEntity(
       id: id ?? this.id,
@@ -85,6 +89,7 @@ class VocabEntity extends Equatable {
       easefactor: easefactor ?? this.easefactor,
       duedate: duedate ?? this.duedate,
       sameMeaning: sameMeaning ?? this.sameMeaning,
+      isInReview: isInReview ?? this.isInReview,
     );
   }
 }

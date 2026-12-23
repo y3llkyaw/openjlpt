@@ -54,7 +54,15 @@ class _VocabUpdatePageState extends State<VocabUpdatePage> {
       appBar: AppBar(
         title: Text("Updating the Vocabulary"),
         centerTitle: true,
-        actions: [IconButton(onPressed: () {}, icon: Icon(Icons.delete))],
+        actions: [
+          IconButton(
+            onPressed: () {
+              context.read<LibraryBloc>().add(DeleteVocabEvent(entity: vocab));
+              Navigator.pop(context);
+            },
+            icon: Icon(Icons.delete),
+          ),
+        ],
       ),
       body: BlocBuilder<UpdateVocabBloc, UpdateVocabState>(
         builder: (context, state) {

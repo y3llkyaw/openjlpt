@@ -23,13 +23,15 @@ class VocabReadyState extends LibraryState {
   final List<VocabEntity> vocabs;
   final List<VocabEntity> viewVocabs;
   final String type;
+  final bool isEditMode;
 
   const VocabReadyState({
     required this.vocabs,
     required this.viewVocabs,
+    required this.isEditMode,
     this.type = "all",
   });
 
   @override
-  List<Object> get props => [vocabs, viewVocabs, type];
+  List<Object> get props => [vocabs, viewVocabs, type, isEditMode];
 }

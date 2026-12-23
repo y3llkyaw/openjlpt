@@ -48,3 +48,24 @@ class FliterVocabEvent extends LibraryEvent {
 
   const FliterVocabEvent({required this.filter});
 }
+
+class AddToReviewEvent extends LibraryEvent {
+  final VocabEntity entity;
+
+  const AddToReviewEvent({required this.entity});
+}
+
+class RemoveFromReviewEvent extends LibraryEvent {
+  final VocabEntity entity;
+
+  const RemoveFromReviewEvent({required this.entity});
+}
+
+class ToggleEditModeEvent extends LibraryEvent {
+  const ToggleEditModeEvent();
+}
+
+class DeleteVocabEvent extends LibraryEvent {
+  final VocabEntity entity;
+  const DeleteVocabEvent({required this.entity});
+}

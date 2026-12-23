@@ -87,8 +87,6 @@ final class RemoveSameMeaning extends UpdateVocabEvent {
   List<Object> get props => [entity];
 }
 
-
-
 final class AddSameMeaning extends UpdateVocabEvent {
   final VocabEntity entity;
   const AddSameMeaning({required this.entity});

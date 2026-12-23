@@ -36,6 +36,15 @@ class UpdateVocabUseCase {
   }
 }
 
+class DeleteVocabUseCase {
+  final LibraryRepository repository;
+  DeleteVocabUseCase({required this.repository});
+
+  Future<void> execute(VocabEntity vocab) async {
+    await repository.deleteVocab(vocab);
+  }
+}
+
 class GetAllVocabulariesUseCase {
   final LibraryRepository repository;
   GetAllVocabulariesUseCase({required this.repository});
@@ -45,3 +54,20 @@ class GetAllVocabulariesUseCase {
   }
 }
 
+class AddVocabToReviewUseCase {
+  final LibraryRepository repository;
+  AddVocabToReviewUseCase({required this.repository});
+
+  Future<void> execute(VocabEntity vocab) async {
+    await repository.addToReview(vocab);
+  }
+}
+
+class RemoveVocabFromReviewUseCase {
+  final LibraryRepository repository;
+  RemoveVocabFromReviewUseCase({required this.repository});
+
+  Future<void> execute(VocabEntity vocab) async {
+    await repository.removeFromReview(vocab);
+  }
+}

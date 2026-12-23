@@ -18,6 +18,13 @@ class HomePage extends StatelessWidget {
             },
           ),
           ListTile(
+            leading: Icon(Icons.reviews),
+            title: Text("Reviews"),
+            onTap: () {
+              Navigator.pushNamed(context, RoutesName.review);
+            },
+          ),
+          ListTile(
             leading: Icon(Icons.settings),
             title: Text("Settings"),
             onTap: () {

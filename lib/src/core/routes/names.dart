@@ -8,6 +8,5 @@ class RoutesName {
   static const vocabUpdate = '/library/vocabs/update';
   static const setting = '/setting';
   static const createVocab = '/setting/createVocab';
-
-
+  static const review = '/review';
 }

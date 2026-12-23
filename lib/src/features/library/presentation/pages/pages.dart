@@ -6,6 +6,7 @@ import 'package:openjlpt/src/features/library/domain/entities/entities.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/library_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/updateVocabbloc/update_vocab_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/widgets/widgets.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 part 'vocab_update_page.dart';
 
 class LibraryPage extends StatelessWidget {
@@ -32,19 +33,18 @@ class LibraryPage extends StatelessWidget {
     return ListView.builder(
       itemCount: chapter.length,
       itemBuilder: (context, index) {
-        return Column(
-          children: [
-            ListTile(
-              onTap: () {
-                Navigator.pushNamed(
-                  context,
-                  RoutesName.vocabs,
-                  arguments: chapter[index],
-                );
-              },
-              title: Text('Lesson ${chapter[index]} '),
-            ),
-          ],
+        return ListTile(
+          contentPadding: EdgeInsets.symmetric(horizontal: 20),
+          onTap: () {
+            Navigator.pushNamed(
+              context,
+              RoutesName.vocabs,
+              arguments: chapter[index],
+            );
+          },
+          title: Text('Chapter ${chapter[index]} '),
+          subtitle: Text('${chapter[index]} vocabs'),
+          trailing: Icon(Icons.chevron_right),
         );
       },
     );
@@ -61,7 +61,41 @@ class VocabViewPage extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
-            title: Text("Lesson $lessonNumber"),
+            title: Text("Chapter $lessonNumber"),
+            actions: [
+              IconButton(onPressed: () {}, icon: Icon(Icons.list)),
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert),
+                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
+                  PopupMenuItem(
+                    onTap: () {
+                      context.read<LibraryBloc>().add(ToggleEditModeEvent());
+                    },
+                    child: Row(
+                      spacing: 10,
+                      children: [Icon(Icons.edit_document), Text('edit mode')],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    onTap: () {},
+                    child: Row(
+                      spacing: 10,
+                      children: [
+                        Icon(Icons.bookmark_add),
+                        Text('add all vocabs to review'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    onTap: () {},
+                    child: Row(
+                      spacing: 10,
+                      children: [Icon(Icons.rectangle), Text('Flash Cards')],
+                    ),
+                  ),
+                ],
+              ),
+            ],
             centerTitle: true,
             collapsedHeight: 60,
             expandedHeight: 100,
@@ -81,7 +115,9 @@ class VocabViewPage extends StatelessWidget {
                         builder: (context, state) {
                           if (state is VocabReadyState) {
                             return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                              ),
                               child: Row(
                                 spacing: 10,
                                 children:
@@ -101,7 +137,9 @@ class VocabViewPage extends StatelessWidget {
                                           (e) => ChoiceChip(
                                             onSelected: (value) {
                                               context.read<LibraryBloc>().add(
-                                                FliterVocabEvent(filter: e.name),
+                                                FliterVocabEvent(
+                                                  filter: e.name,
+                                                ),
                                               );
                                             },
                                             selected: state.type == e.name,
@@ -112,7 +150,7 @@ class VocabViewPage extends StatelessWidget {
                               ),
                             );
                           }
-                          return SizedBox();
+                          return skeletonSpace();
                         },
                       ),
                     ),
@@ -126,7 +164,7 @@ class VocabViewPage extends StatelessWidget {
             bloc: context.read<LibraryBloc>(),
             builder: (context, state) {
               if (state is VocabReadyState) {
-                return _buildVocabReady(state.viewVocabs);
+                return _buildVocabReady(state.viewVocabs, state.isEditMode);
               } else if (state is LoadingVocab) {
                 return SliverToBoxAdapter(
                   child: SizedBox(
@@ -143,25 +181,63 @@ class VocabViewPage extends StatelessWidget {
     );
   }
 
-  Widget _buildVocabReady(List<VocabEntity> vocabs) {
+  Widget _buildVocabReady(List<VocabEntity> vocabs, bool isEditMode) {
     return SliverList(
       delegate: SliverChildBuilderDelegate((context, index) {
         final vocab = vocabs[index];
         return ListTile(
-          onTap: () {
-            Navigator.pushNamed(
-              context,
-              RoutesName.vocabUpdate,
-              arguments: [vocabs, index, context.read<LibraryBloc>()],
-            );
-          },
+          onTap: () {},
           leading: Text("#${index + 1}"),
           title: Text(vocab.kana),
           subtitle: Text(vocab.meaning),
-          trailing: IconButton(onPressed: () {}, icon: Icon(Icons.edit)),
+
+          trailing: isEditMode
+              ? IconButton(
+                  onPressed: () {
+                    Navigator.pushNamed(
+                      context,
+                      RoutesName.vocabUpdate,
+                      arguments: [vocabs, index, context.read<LibraryBloc>()],
+                    );
+                  },
+                  icon: Icon(Icons.edit),
+                )
+              : IconButton(
+                  color: vocab.isInReview ? Colors.green : null,
+                  onPressed: () {
+                    if (vocab.isInReview) {
+                      context.read<LibraryBloc>().add(
+                        RemoveFromReviewEvent(entity: vocab),
+                      );
+                    } else {
+                      context.read<LibraryBloc>().add(
+                        AddToReviewEvent(entity: vocab),
+                      );
+                    }
+                  },
+                  icon: Icon(
+                    vocab.isInReview
+                        ? Icons.bookmark_added
+                        : Icons.bookmark_add,
+                  ),
+                ),
           // isThreeLine: true,
         );
       }, childCount: vocabs.length),
     );
   }
+}
+
+Widget skeletonSpace() {
+  return Skeletonizer(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: Row(
+        spacing: 10,
+        children: VocabType.values
+            .map((e) => ChoiceChip(selected: false, label: Text(e.name)))
+            .toList(),
+      ),
+    ),
+  );
 }

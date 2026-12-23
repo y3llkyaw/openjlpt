@@ -1,5 +1,6 @@
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'dart:convert';
+import 'dart:developer';
 
 import 'package:equatable/equatable.dart';
 import 'package:openjlpt/src/core/utils/utils.dart';
@@ -47,8 +48,11 @@ class Vocabulary extends Equatable {
 
   factory Vocabulary.fromMap(Map<String, dynamic> map) {
     try {
+      log(map['repetition'].toString());
+      log(map['interval_days'].toString());
+
       return Vocabulary(
-        id: map['vocabulary_id'] as int,
+        id: (map['vocabulary_id'] ?? map['id']) as int,
         chapter: map['chapter'] as int,
         kana: map['kana'] as String,
         kanji: map['kanji'] as String? ?? '',
@@ -59,7 +63,9 @@ class Vocabulary extends Equatable {
         repetition: map['repetition'],
         easefactor: map['ease_factor'],
         intervaldays: map['interval_days'],
-        duedate: map['due_at'],
+        duedate: map['due_at'] != null
+            ? DateTime.fromMillisecondsSinceEpoch((map['due_at'] as int) * 1000)
+            : null,
         sameMeaning: map['same_meaning'] != null
             ? (jsonDecode(map['same_meaning'] as String) as List<dynamic>)
                   .map((e) => Vocabulary.fromMap(e as Map<String, dynamic>))
@@ -67,8 +73,9 @@ class Vocabulary extends Equatable {
             : [],
       );
     } catch (e) {
+      log(error: e, e.toString());
       return Vocabulary(
-        id: map['id'] as int,
+        id: (map['vocabulary_id'] ?? map['id']) as int,
         chapter: map['chapter'] as int,
         kana: map['kana'] as String,
         kanji: map['kanji'] as String? ?? '',
@@ -79,7 +86,9 @@ class Vocabulary extends Equatable {
         repetition: map['repetition'],
         easefactor: map['ease_factor'],
         intervaldays: map['interval_days'],
-        duedate: map['due_at'],
+        duedate: map['due_at'] != null
+            ? DateTime.fromMillisecondsSinceEpoch((map['due_at'] as int) * 1000)
+            : null,
         sameMeaning: map['same_meaning'] != null
             ? (jsonDecode(map['same_meaning'] as String) as List<dynamic>)
                   .map((e) => Vocabulary.fromMap(e as Map<String, dynamic>))
@@ -107,6 +116,7 @@ class Vocabulary extends Equatable {
       ),
       duedate: vocab.duedate.toString(),
       sameMeaning: vocab.sameMeaning.map((e) => toEntity(e)).toList(),
+      isInReview: !(vocab.repetition == null && vocab.easefactor == null),
     );
   }
 

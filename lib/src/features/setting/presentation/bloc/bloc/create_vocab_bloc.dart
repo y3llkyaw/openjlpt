@@ -11,7 +11,6 @@ part 'create_vocab_state.dart';
 class CreateVocabBloc extends Bloc<CreateVocabEvent, CreateVocabState> {
   CreateVocabBloc() : super(CreateVocabInitial()) {
     on<CreateVocabEvent>((event, emit) {});
-    
 
     on<GetReadyEvent>((event, emit) {
       emit(

@@ -1,13 +1,31 @@
 import 'dart:developer';
 
-import 'package:openjlpt/src/core/services/services.dart';
+import 'package:get_it/get_it.dart';
 import 'package:openjlpt/src/features/library/data/models/models.dart';
 import 'package:openjlpt/src/features/library/domain/entities/entities.dart';
+import 'package:sqflite/sqflite.dart';
 
 class LibraryRemoteDataSource {
   // Only for priavte use
+
+  Future<void> addToReview(VocabEntity vocab) async {
+    final getIt = GetIt.instance;
+    Database db = getIt();
+    await db.insert("srs", {"item_type": "vocab", "vocab_id": vocab.id});
+  }
+
+  Future<void> removeFromReview(VocabEntity vocab) async {
+    final getIt = GetIt.instance;
+    Database db = getIt();
+    final result = await db.rawQuery("DELETE FROM srs WHERE vocab_id = ?", [
+      vocab.id,
+    ]);
+    log("$result rows deleted from srs table");
+  }
+
   Future<void> _addNewSameMeaning(int id1, int id2) async {
-    final db = await DatabaseServices.instance.database;
+    final getIt = GetIt.instance;
+    Database db = getIt();
     final List<int> idList = [id1, id2];
     idList.sort();
     await db.insert('same_meaning', {
@@ -17,7 +35,8 @@ class LibraryRemoteDataSource {
   }
 
   Future<int> _deleteSameMeaning(int id1, int id2) async {
-    final db = await DatabaseServices.instance.database;
+    final getIt = GetIt.instance;
+    Database db = getIt();
     final List<int> idList = [id1, id2];
     idList.sort();
     return await db.delete(
@@ -28,18 +47,22 @@ class LibraryRemoteDataSource {
   }
 
   Future<int> deleteVocab(int id) async {
-    final db = await DatabaseServices.instance.database;
+    final getIt = GetIt.instance;
+    Database db = getIt();
     return await db.delete("vocabularies", where: "id=?", whereArgs: [id]);
   }
 
   Future<List<Vocabulary>> getAllVocabularies() async {
-    final db = await DatabaseServices.instance.database;
+    final getIt = GetIt.instance;
+    Database db = getIt();
     final rows = await db.query('vocabularies', orderBy: "id");
     return rows.map((e) => Vocabulary.fromMap(e)).toList();
   }
 
   Future<void> updateVocab(VocabEntity vocab, VocabEntity original) async {
-    final db = await DatabaseServices.instance.database;
+    final getIt = GetIt.instance;
+    Database db = getIt();
+
     await db.update(
       'vocabularies',
       {
@@ -79,7 +102,8 @@ class LibraryRemoteDataSource {
   }
 
   Future<List<int>> getAllChaperNumber() async {
-    final db = await DatabaseServices.instance.database;
+    final getIt = GetIt.instance;
+    Database db = getIt();
     final rows = await db.rawQuery(
       'SELECT DISTINCT chapter FROM vocabularies ORDER BY chapter ASC;',
     );
@@ -87,7 +111,8 @@ class LibraryRemoteDataSource {
   }
 
   Future<List<Vocabulary>> getVocabByChapter(int chapter) async {
-    final db = await DatabaseServices.instance.database;
+    final getIt = GetIt.instance;
+    Database db = getIt();
     final rows = await db.rawQuery(
       '''
   SELECT
@@ -138,8 +163,8 @@ class LibraryRemoteDataSource {
     try {
       return rows.map((e) => Vocabulary.fromMap(e)).toList();
     } catch (e) {
-      log(e.toString(), name: "error casting");
+      log(e.toString(), name: "error casting in source");
+      return [];
     }
-    return [];
   }
 }

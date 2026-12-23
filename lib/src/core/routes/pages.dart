@@ -1,4 +1,3 @@
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +5,8 @@ import 'package:openjlpt/src/features/home/presentation/pages/pages.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/library_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/bloc/updateVocabbloc/update_vocab_bloc.dart';
 import 'package:openjlpt/src/features/library/presentation/pages/pages.dart';
+import 'package:openjlpt/src/features/review/presentation/bloc/review_bloc.dart';
+import 'package:openjlpt/src/features/review/presentation/pages/pages.dart';
 import 'package:openjlpt/src/features/setting/presentation/bloc/bloc/create_vocab_bloc.dart';
 import 'package:openjlpt/src/features/setting/presentation/bloc/setting_bloc.dart';
 import 'package:openjlpt/src/features/setting/presentation/pages/create_vocab_page.dart';
@@ -60,6 +61,7 @@ class AppRoute {
       case RoutesName.vocabUpdate:
         if (settings!.arguments != null) {
           final args = settings.arguments as List<dynamic>;
+
           return MaterialPageRoute(
             settings: settings,
             builder: (context) => MultiBlocProvider(
@@ -67,7 +69,6 @@ class AppRoute {
                 BlocProvider.value(value: args[2] as LibraryBloc),
                 BlocProvider(create: (context) => UpdateVocabBloc()),
               ],
-
               child: VocabUpdatePage(index: args[1] as int),
             ),
           );
@@ -85,6 +86,14 @@ class AppRoute {
           builder: (context) => BlocProvider(
             create: (context) => CreateVocabBloc()..add(GetReadyEvent()),
             child: CreateVocabPage(),
+          ),
+        );
+      case RoutesName.review:
+        return MaterialPageRoute(
+          builder: (context) => BlocProvider(
+            create: (context) =>
+                getIt<ReviewBloc>()..add(GetReviewReadyEvent()),
+            child: ReviewPage(),
           ),
         );
       default:
